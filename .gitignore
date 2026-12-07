@@ -19,3 +19,6 @@ obj/
 
 # VS Code
 .vscode/
+
+# Agent scratch and generated local reports
+.agent/local/

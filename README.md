@@ -74,7 +74,7 @@ Key rules:
 - EF Core CLI tools:
 
 ```bash
-dotnet tool install --global dotnet-ef
+dotnet tool restore
 ```
 
 ### Run the infrastructure
@@ -115,6 +115,20 @@ curl -X POST http://localhost:5189/api/v1/users/register \
   -H "Content-Type: application/json" \
   -d '{"email":"customer@example.com","password":"SecurePass123!"}'
 ```
+
+## Event listing
+
+`GET /api/v1/events?page=1&pageSize=20` lists published events anonymously,
+ordered by `startAtUtc`, then `id`. Draft and cancelled events are excluded.
+The response contains `items`, `page`, `pageSize`, `totalCount`, and `totalPages`.
+Each item includes event, organizer and venue IDs, title, description, and start/end times.
+
+Defaults are page 1 and 20 items; page must be positive and pageSize must be
+between 1 and 100. Offsets exceeding the supported integer range return 400,
+as do invalid pagination parameters. Empty or out-of-range pages return 200
+with an empty `items` array. Counts and items are separate database reads and
+may differ during concurrent updates. Redis caching and latency measurements
+remain F3 work.
 
 ## Observability
 
@@ -183,6 +197,8 @@ ReserveFlow also serves as a practical environment for exercising modern softwar
 CI/CD capabilities will be added incrementally and documented with the same measurable-evidence approach used for other non-functional requirements.
 
 ## Documentation
+
+- [Güncel mimari (Türkçe)](docs/ARCHITECTURE.md)
 
 - [Project scope and phase plan](docs/PROJECT.md)
 - [Domain model and bounded contexts](docs/DOMAIN.md)

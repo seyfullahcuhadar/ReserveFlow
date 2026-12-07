@@ -24,7 +24,7 @@ Kaynak: [PROJECT.md](PROJECT.md) · [USE_CASES.md](USE_CASES.md) · [NFR.md](NFR
 - [x] UC-CAT-06 Create Venue
 - [x] UC-CAT-02 Create Event (Draft) + Add TicketType
 - [x] UC-CAT-03 Publish Event
-- [ ] UC-CAT-04 List Events (pagination; cache F3'te)
+- [x] UC-CAT-04 List Events (pagination; cache ve performans ölçümü F3'te)
 - [x] UC-CAT-05 Cancel Event
 
 ### Scheduling
@@ -121,6 +121,6 @@ Kaynak: [PROJECT.md](PROJECT.md) · [USE_CASES.md](USE_CASES.md) · [NFR.md](NFR
 
 ## Sıradaki 3 madde
 
-1. UC-CAT-04 List Events (pagination; cache F3'te)
-2. UC-CORE-01 Event Ticket Sale happy path iskeleti
-3. UC-SCH-01 Provider Profile + Weekly Availability
+1. UC-CORE-01 Event Ticket Sale happy path iskeleti
+2. UC-SCH-01 Provider Profile + Weekly Availability
+3. UC-CAT-04 F3: Redis cache + latency ölçümü

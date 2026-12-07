@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using ReserveFlow.Application.Catalog.ListEvents;
 using ReserveFlow.Api.Controllers.Catalog.Dtos;
 using ReserveFlow.Api.Extensions;
 using ReserveFlow.Application.Catalog.CancelEvent;
@@ -12,6 +13,24 @@ namespace ReserveFlow.Api.Controllers.Catalog;
 [Route("api/v1/events")]
 public sealed class EventsController : ControllerBase
 {
+    [HttpGet]
+    [ProducesResponseType(typeof(ListEventsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ListEventsResponse>> List(
+        [FromServices] IQueryHandler<ListEventsQuery, ListEventsResponse> handler,
+        CancellationToken cancellationToken,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        var result = await handler.Handle(new ListEventsQuery(page, pageSize), cancellationToken);
+        if (result.IsFailure)
+        {
+            return result.ToProblemDetails();
+        }
+
+        return Ok(result.Value);
+    }
+
     [HttpPost]
     [ProducesResponseType(typeof(CreateEventResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -38,7 +57,7 @@ public sealed class EventsController : ControllerBase
                 .ToList());
 
         var eventIdResult = await handler.HandleAsync(command, cancellationToken);
-        if (eventIdResult.IsFailure)
+        if (eventIdResult.IsFailure == true)
         {
             return eventIdResult.ToProblemDetails();
         }
