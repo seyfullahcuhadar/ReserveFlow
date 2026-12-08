@@ -1,13 +1,11 @@
-using ReserveFlow.Domain.Shared;
-
 namespace ReserveFlow.Domain.Abstractions;
 
 public abstract class AggregateRoot : Entity
 {
     private readonly List<IDomainEvent> _domainEvents = [];
 
-    protected AggregateRoot(Guid id, DateTime createdAtUtc)
-        : base(id, createdAtUtc)
+    protected AggregateRoot(Guid id)
+        : base(id)
     {
     }
 

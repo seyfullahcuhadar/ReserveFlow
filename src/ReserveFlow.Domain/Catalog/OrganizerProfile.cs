@@ -8,9 +8,8 @@ public sealed class OrganizerProfile : AggregateRoot
         Guid id,
         Guid userId,
         string displayName,
-        string? bio,
-        DateTime createdAtUtc)
-        : base(id, createdAtUtc)
+        string? bio)
+        : base(id)
     {
         UserId = userId;
         DisplayName = displayName;
@@ -31,18 +30,17 @@ public sealed class OrganizerProfile : AggregateRoot
         Guid userId,
         string displayName,
         string? bio,
-        DateTime createdAtUtc)
+        DateTime occurredOnUtc)
     {
 
         var profile = new OrganizerProfile(
             Guid.NewGuid(),
             userId,
             displayName.Trim(),
-            bio.Trim(),
-            createdAtUtc);
+            bio?.Trim());
 
         profile.RaiseDomainEvent(
-            new OrganizerProfileCreatedDomainEvent(profile.Id, profile.UserId, createdAtUtc));
+            new OrganizerProfileCreatedDomainEvent(profile.Id, profile.UserId, occurredOnUtc));
 
         return profile;
     }

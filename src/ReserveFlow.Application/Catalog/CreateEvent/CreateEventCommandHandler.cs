@@ -34,8 +34,6 @@ public sealed class CreateEventCommandHandler(
             return Result.Failure<Guid>(CatalogError.VenueNotFound);
         }
 
-        var createdAtUtc = timeProvider.GetUtcNow().UtcDateTime;
-
         var eventResult = Event.CreateDraft(
             command.OrganizerId,
             command.VenueId,
@@ -43,7 +41,7 @@ public sealed class CreateEventCommandHandler(
             command.Description,
             command.StartAtUtc,
             command.EndAtUtc,
-            createdAtUtc);
+            timeProvider.GetUtcNow().UtcDateTime);
         if (eventResult.IsFailure)
         {
             return Result.Failure<Guid>(eventResult.Error);
@@ -64,8 +62,7 @@ public sealed class CreateEventCommandHandler(
                 priceResult.Value,
                 ticketType.Quota,
                 ticketType.SalesStartAtUtc,
-                ticketType.SalesEndAtUtc,
-                createdAtUtc);
+                ticketType.SalesEndAtUtc);
             if (ticketTypeResult.IsFailure)
             {
                 return Result.Failure<Guid>(ticketTypeResult.Error);

@@ -54,10 +54,6 @@ internal sealed class EventConfiguration : IEntityTypeConfiguration<Event>
         builder.Property(e => e.PublishedAtUtc)
             .HasColumnName("published_at_utc");
 
-        builder.Property(e => e.CreatedAtUtc)
-            .HasColumnName("created_at_utc")
-            .IsRequired();
-
         builder.Ignore(e => e.TicketTypes);
 
         builder.OwnsMany<TicketType>("_ticketTypes", ticket =>
@@ -95,10 +91,6 @@ internal sealed class EventConfiguration : IEntityTypeConfiguration<Event>
 
             ticket.Property(t => t.IsActive)
                 .HasColumnName("is_active")
-                .IsRequired();
-
-            ticket.Property(t => t.CreatedAtUtc)
-                .HasColumnName("created_at_utc")
                 .IsRequired();
 
             ticket.OwnsOne(t => t.Price, money =>

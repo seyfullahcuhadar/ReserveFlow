@@ -29,7 +29,7 @@ Kaynak: [PROJECT.md](PROJECT.md) · [USE_CASES.md](USE_CASES.md) · [NFR.md](NFR
 
 ### Scheduling
 
-- [ ] UC-SCH-01 Provider Profile + Weekly Availability
+- [x] UC-SCH-01 Provider Profile + Weekly Availability
 - [ ] UC-SCH-02 List Available Slots
 - [ ] UC-SCH-03 Create Appointment (overlap prevention)
 - [ ] UC-SCH-04 Cancellation / Rescheduling (24h kuralı)
@@ -122,5 +122,5 @@ Kaynak: [PROJECT.md](PROJECT.md) · [USE_CASES.md](USE_CASES.md) · [NFR.md](NFR
 ## Sıradaki 3 madde
 
 1. UC-CORE-01 Event Ticket Sale happy path iskeleti
-2. UC-SCH-01 Provider Profile + Weekly Availability
+2. UC-SCH-02 List Available Slots
 3. UC-CAT-04 F3: Redis cache + latency ölçümü

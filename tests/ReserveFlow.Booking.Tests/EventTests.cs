@@ -26,10 +26,9 @@ public class EventTests
         var @event = result.Value;
         Assert.Equal(EventStatus.Draft, @event.Status);
         Assert.Equal("Tech Conference", @event.Title);
-        Assert.Equal(createdAt, @event.CreatedAtUtc);
         Assert.Empty(@event.TicketTypes);
         Assert.Single(@event.GetDomainEvents());
-        Assert.IsType<EventCreatedDomainEvent>(@event.GetDomainEvents()[0]);
+        Assert.Equal(createdAt, Assert.IsType<EventCreatedDomainEvent>(@event.GetDomainEvents()[0]).OccurredOnUtc);
     }
 
     [Fact]
@@ -61,8 +60,7 @@ public class EventTests
             Money.Create(250m, "try").Value,
             100,
             now,
-            now.AddDays(6),
-            now);
+            now.AddDays(6));
 
         Assert.True(result.IsSuccess);
         var ticketType = result.Value;
@@ -72,7 +70,6 @@ public class EventTests
         Assert.Equal("TRY", ticketType.Price.Currency);
         Assert.Equal(0, ticketType.SoldCount);
         Assert.True(ticketType.IsActive);
-        Assert.Equal(now, ticketType.CreatedAtUtc);
     }
 
     [Fact]
@@ -86,8 +83,7 @@ public class EventTests
             Money.Create(100m).Value,
             50,
             now.AddDays(2),
-            now.AddDays(1),
-            now);
+            now.AddDays(1));
 
         Assert.True(result.IsFailure);
         Assert.Equal(CatalogError.SalesWindowInvalid, result.Error);
@@ -104,8 +100,7 @@ public class EventTests
             Money.Create(100m).Value,
             50,
             now,
-            now.AddDays(9),
-            now).IsSuccess);
+            now.AddDays(9)).IsSuccess);
 
         var result = @event.Publish(now);
 
@@ -138,8 +133,7 @@ public class EventTests
             Money.Create(100m).Value,
             50,
             now.AddDays(-1),
-            now,
-            now.AddDays(-1)).IsSuccess);
+            now).IsSuccess);
 
         var result = @event.Publish(now);
 
@@ -152,7 +146,7 @@ public class EventTests
     {
         var now = new DateTime(2026, 8, 5, 12, 0, 0, DateTimeKind.Utc);
         var @event = DraftEvent(now, now.AddDays(10), now.AddDays(10).AddHours(2));
-        Assert.True(@event.AddTicketType("VIP", Money.Create(100m).Value, 50, now, now.AddDays(9), now).IsSuccess);
+        Assert.True(@event.AddTicketType("VIP", Money.Create(100m).Value, 50, now, now.AddDays(9)).IsSuccess);
         Assert.True(@event.Publish(now).IsSuccess);
 
         var result = @event.Publish(now.AddMinutes(1));
@@ -179,7 +173,7 @@ public class EventTests
     {
         var now = new DateTime(2026, 8, 5, 12, 0, 0, DateTimeKind.Utc);
         var @event = DraftEvent(now, now.AddDays(10), now.AddDays(10).AddHours(2));
-        Assert.True(@event.AddTicketType("VIP", Money.Create(100m).Value, 50, now, now.AddDays(9), now).IsSuccess);
+        Assert.True(@event.AddTicketType("VIP", Money.Create(100m).Value, 50, now, now.AddDays(9)).IsSuccess);
         Assert.True(@event.Publish(now).IsSuccess);
 
         var result = @event.Cancel(now.AddMinutes(1));

@@ -13,6 +13,9 @@ The project prioritizes architectural clarity, explicit boundaries, repeatable d
 Implemented:
 
 - User registration with validation and password hashing
+- Login with JWT issuance
+- Organizer, venue, and event creation, publishing/cancellation, and paginated event listing
+- Provider profile creation and weekly availability replacement (UC-SCH-01)
 - PostgreSQL persistence through EF Core
 - Versioned API routes under `/api/v1`
 - OpenAPI and Swagger UI in Development
@@ -22,7 +25,7 @@ Implemented:
 - Architecture and booking tests
 - GitHub Actions CI (build + test on `main` and pull requests)
 
-The remaining ticketing, scheduling, payment, outbox, authentication, and authorization flows are planned incrementally. CI currently runs build and test on GitHub Actions; containerization, security scanning, deployment, and rollback will be added progressively. See [the project plan](docs/PROJECT.md) and [use-case catalog](docs/USE_CASES.md).
+The remaining ticket purchasing, appointment booking, payment, outbox, and authorization flows are planned incrementally. CI currently runs build and test on GitHub Actions; containerization, security scanning, deployment, and rollback will be added progressively. See [the project plan](docs/PROJECT.md) and [use-case catalog](docs/USE_CASES.md).
 
 ## Architecture
 
@@ -129,6 +132,58 @@ as do invalid pagination parameters. Empty or out-of-range pages return 200
 with an empty `items` array. Counts and items are separate database reads and
 may differ during concurrent updates. Redis caching and latency measurements
 remain F3 work.
+
+## Creation timestamps
+
+Creation timestamps are managed centrally by `ApplicationDbContext`. Every mapped
+`Entity`, including owned `TicketType` and `WeeklyAvailability` rows, receives an
+EF Core shadow property named `CreatedAtUtc`, mapped to `created_at_utc`.
+There is no corresponding property or audit timestamp argument in domain constructors.
+
+Both synchronous and asynchronous `SaveChanges` paths assign one UTC timestamp
+to all new entities in the save, using the injected `TimeProvider`. Updates ignore
+changes to this property, preserving the stored creation time. The existing
+database columns remain unchanged; this refactoring needs no schema migration.
+Domain events retain their explicit `OccurredOnUtc` times, which describe when
+the business event occurred rather than when the row was inserted.
+
+Read the timestamp in an EF query with `EF.Property<DateTime>(entity, "CreatedAtUtc")`,
+or on a tracked entity with `context.Entry(entity).Property<DateTime>("CreatedAtUtc").CurrentValue`.
+Raw SQL and bulk operations that bypass `SaveChanges` must supply creation times themselves.
+
+## Provider profiles and weekly availability
+
+`POST /api/v1/providers` accepts `userId`, `displayName`, `specialty`, and
+`defaultDurationMinutes` (1–1440). The user must exist, and each user can have
+one provider profile. A successful request returns 201 with `providerId`;
+a duplicate profile returns 409. New profiles are Active with an empty schedule.
+
+`PUT /api/v1/providers/{providerId}/weekly-availability` replaces the entire
+weekly schedule and returns 204. Example body:
+
+```json
+{
+  "availability": [
+    { "dayOfWeek": 1, "startTime": "09:00:00", "endTime": "12:00:00", "isActive": true },
+    { "dayOfWeek": 1, "startTime": "13:00:00", "endTime": "17:00:00", "isActive": true },
+    { "dayOfWeek": 2, "startTime": "14:00:00", "endTime": "17:00:00", "isActive": true }
+  ]
+}
+```
+
+Days use .NET DayOfWeek numbers: Sunday=0 through Saturday=6. Times are recurring
+local wall-clock times; this use case does not convert them to UTC or generate
+dated slots. Time-zone interpretation and date exceptions remain future work.
+Ranges must start before they end on the same day. Multiple ranges per day and
+adjacent ranges are allowed; overlapping active ranges are rejected. `isActive`
+defaults to true. Inactive ranges are stored but do not block active ranges.
+
+An empty `availability` list clears all days. A missing/null list, null entry,
+invalid day/time range, overlap, or unknown provider returns 400. Invalid requests
+leave the previous schedule intact. These endpoints follow the existing F1 write
+API pattern; ownership/RBAC protection remains F2 work, and concurrent update
+hardening remains F4 work. Slot listing and appointment booking are separate
+use cases (UC-SCH-02/03). Runnable examples are in `http/ReserveFlow.http`.
 
 ## Observability
 

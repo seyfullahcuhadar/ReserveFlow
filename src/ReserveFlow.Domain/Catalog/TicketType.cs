@@ -11,9 +11,8 @@ public sealed class TicketType : Entity
         Money price,
         int quota,
         DateTime salesStartAtUtc,
-        DateTime salesEndAtUtc,
-        DateTime createdAtUtc)
-        : base(id, createdAtUtc)
+        DateTime salesEndAtUtc)
+        : base(id)
     {
         Name = name;
         Price = price;
@@ -47,15 +46,9 @@ public sealed class TicketType : Entity
         Money price,
         int quota,
         DateTime salesStartAtUtc,
-        DateTime salesEndAtUtc,
-        DateTime createdAtUtc)
+        DateTime salesEndAtUtc)
     {
         ArgumentNullException.ThrowIfNull(price);
-
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            return Result.Failure<TicketType>(CatalogError.TicketTypeNameRequired);
-        }
 
         if (quota <= 0)
         {
@@ -73,7 +66,6 @@ public sealed class TicketType : Entity
             price,
             quota,
             salesStartAtUtc,
-            salesEndAtUtc,
-            createdAtUtc);
+            salesEndAtUtc);
     }
 }

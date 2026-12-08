@@ -42,6 +42,7 @@ public class LayerDependencyTests
             .HaveDependencyOnAny(
                 "ReserveFlow.Domain.Users",
                 "ReserveFlow.Domain.Catalog",
+                "ReserveFlow.Domain.Scheduling",
                 "ReserveFlow.Domain.Shared",
                 "ReserveFlow.Domain.Exceptions")
             .GetResult();

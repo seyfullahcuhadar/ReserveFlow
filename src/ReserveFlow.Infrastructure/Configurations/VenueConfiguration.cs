@@ -29,10 +29,6 @@ internal sealed class VenueConfiguration : IEntityTypeConfiguration<Venue>
             .HasMaxLength(100)
             .IsRequired();
 
-        builder.Property(v => v.CreatedAtUtc)
-            .HasColumnName("created_at_utc")
-            .IsRequired();
-
         builder.OwnsOne(v => v.Address, address =>
         {
             address.Property(a => a.Street)

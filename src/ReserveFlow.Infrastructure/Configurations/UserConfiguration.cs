@@ -41,10 +41,6 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
             .HasMaxLength(32)
             .IsRequired();
 
-        builder.Property(u => u.CreatedAtUtc)
-            .HasColumnName("created_at_utc")
-            .IsRequired();
-
         builder.Property<List<RoleName>>("_roles")
             .HasColumnName("roles")
             .HasMaxLength(256)

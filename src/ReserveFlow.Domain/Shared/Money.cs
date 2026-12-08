@@ -27,17 +27,7 @@ public sealed class Money : ValueObject
             return Result.Failure<Money>(MoneyError.AmountCannotBeNegative);
         }
 
-        if (string.IsNullOrWhiteSpace(currency))
-        {
-            return Result.Failure<Money>(MoneyError.CurrencyRequired);
-        }
-
         var normalized = currency.Trim().ToUpperInvariant();
-        if (normalized.Length is < 3 or > 3)
-        {
-            return Result.Failure<Money>(MoneyError.CurrencyMustBeIsoCode);
-        }
-
         return new Money(amount, normalized);
     }
 

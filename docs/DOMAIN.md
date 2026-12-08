@@ -57,6 +57,12 @@ flowchart TB
 
 ---
 
+Creation audit timestamps are persistence metadata: the infrastructure maps
+`CreatedAtUtc` as an EF Core shadow property to `created_at_utc` for every mapped
+Entity and fills it when inserting through SaveChanges. It is absent from domain
+classes; any CreatedAt fields shown below describe stored metadata. Domain event
+`OccurredOnUtc` remains an explicit business event timestamp.
+
 ## Identity Context
 
 ### User (Aggregate Root)
@@ -191,6 +197,17 @@ WeeklyAvailability
 ├── EndTime: TimeOnly
 └── IsActive: bool
 ```
+
+**UC-SCH-01 rules:**
+
+- Each existing User can have one Provider profile; new profiles are Active.
+- DisplayName and Specialty are required (maximum 200 characters each).
+- DefaultDurationMinutes is between 1 and 1440.
+- Weekly availability belongs to the Provider aggregate and is replaced as a whole.
+- Multiple ranges per day are supported. Active ranges on the same day cannot overlap; adjacent ranges are allowed.
+- StartTime must be earlier than EndTime on the same day; overnight ranges are rejected.
+- Inactive ranges do not block active ranges. An empty list clears the schedule; missing/null input is invalid.
+- Day/time values describe a recurring local weekly schedule. Time-zone interpretation, dated exceptions, slot generation, and appointment booking are separate future work.
 
 ### TimeSlot (Entity — computed or persisted)
 

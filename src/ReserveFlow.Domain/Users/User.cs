@@ -11,9 +11,8 @@ public sealed class User : AggregateRoot
         Guid id,
         Email email,
         string passwordHash,
-        UserStatus status,
-        DateTime createdAtUtc)
-        : base(id, createdAtUtc)
+        UserStatus status)
+        : base(id)
     {
         Email = email;
         PasswordHash = passwordHash;
@@ -32,7 +31,7 @@ public sealed class User : AggregateRoot
 
     public IReadOnlyList<RoleName> Roles => _roles;
 
-    public static Result<User> Register(Email email, string passwordHash, DateTime createdAtUtc)
+    public static Result<User> Register(Email email, string passwordHash, DateTime occurredOnUtc)
     {
         ArgumentNullException.ThrowIfNull(email);
 
@@ -45,11 +44,10 @@ public sealed class User : AggregateRoot
             Guid.NewGuid(),
             email,
             passwordHash,
-            UserStatus.Active,
-            createdAtUtc);
+            UserStatus.Active);
 
         user._roles.Add(RoleName.Customer);
-        user.RaiseDomainEvent(new UserRegisteredDomainEvent(user.Id, user.Email.Value, createdAtUtc));
+        user.RaiseDomainEvent(new UserRegisteredDomainEvent(user.Id, user.Email.Value, occurredOnUtc));
 
         return user;
     }

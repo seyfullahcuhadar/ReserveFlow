@@ -30,9 +30,5 @@ internal sealed class OrganizerProfileConfiguration : IEntityTypeConfiguration<O
         builder.Property(o => o.Bio)
             .HasColumnName("bio")
             .HasMaxLength(2000);
-
-        builder.Property(o => o.CreatedAtUtc)
-            .HasColumnName("created_at_utc")
-            .IsRequired();
     }
 }

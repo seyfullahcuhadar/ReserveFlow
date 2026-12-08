@@ -247,10 +247,15 @@ sequenceDiagram
 |------|-------|
 | **Actor** | Provider |
 | **Summary** | Defines a Provider profile and WeeklyAvailability. |
-| **Main Flow** | 1. DisplayName, Specialty, DefaultDurationMinutes. 2. Day/time ranges. 3. Status is `Active`. |
+| **Main Flow** | 1. Create a profile for an existing User with DisplayName, Specialty, DefaultDurationMinutes (1–1440). 2. Status starts as `Active`. 3. Set day/time ranges by replacing the complete weekly schedule; an empty list clears it. |
 | **Domain** | Provider aggregate; WeeklyAvailability entity. |
 | **NFR** | NFR-M02 |
 | **Phase** | F1 |
+
+**UC-SCH-01 implementation:** `POST /api/v1/providers` and `PUT /api/v1/providers/{providerId}/weekly-availability`.
+One profile per user; multiple ranges per day are allowed. Active ranges may touch but cannot overlap.
+Ranges are same-day local wall-clock times (Sunday=0 through Saturday=6); time-zone interpretation and date exceptions are deferred.
+Invalid replacements preserve the existing schedule. Slot listing and appointment creation belong to UC-SCH-02/03.
 
 ### UC-SCH-02 — List Available Slots
 

@@ -140,6 +140,49 @@ namespace ReserveFlow.Infrastructure.Migrations
                     b.ToTable("venues", (string)null);
                 });
 
+            modelBuilder.Entity("ReserveFlow.Domain.Scheduling.Provider", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<int>("DefaultDurationMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("default_duration_minutes");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("display_name");
+
+                    b.Property<string>("Specialty")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("specialty");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("providers", (string)null);
+                });
+
             modelBuilder.Entity("ReserveFlow.Domain.Users.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -239,7 +282,7 @@ namespace ReserveFlow.Infrastructure.Migrations
 
                                     b2.HasKey("TicketTypeId");
 
-                                    b2.ToTable("ticket_types", (string)null);
+                                    b2.ToTable("ticket_types");
 
                                     b2.WithOwner()
                                         .HasForeignKey("TicketTypeId");
@@ -284,7 +327,7 @@ namespace ReserveFlow.Infrastructure.Migrations
 
                             b1.HasKey("VenueId");
 
-                            b1.ToTable("venues", (string)null);
+                            b1.ToTable("venues");
 
                             b1.WithOwner()
                                 .HasForeignKey("VenueId");
@@ -292,6 +335,49 @@ namespace ReserveFlow.Infrastructure.Migrations
 
                     b.Navigation("Address")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ReserveFlow.Domain.Scheduling.Provider", b =>
+                {
+                    b.OwnsMany("ReserveFlow.Domain.Scheduling.WeeklyAvailability", "_weeklyAvailability", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime>("CreatedAtUtc")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("created_at_utc");
+
+                            b1.Property<int>("DayOfWeek")
+                                .HasColumnType("integer")
+                                .HasColumnName("day_of_week");
+
+                            b1.Property<TimeOnly>("EndTime")
+                                .HasColumnType("time without time zone")
+                                .HasColumnName("end_time");
+
+                            b1.Property<bool>("IsActive")
+                                .HasColumnType("boolean")
+                                .HasColumnName("is_active");
+
+                            b1.Property<TimeOnly>("StartTime")
+                                .HasColumnType("time without time zone")
+                                .HasColumnName("start_time");
+
+                            b1.Property<Guid>("provider_id")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("provider_id");
+
+                            b1.ToTable("weekly_availability", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("provider_id");
+                        });
+
+                    b.Navigation("_weeklyAvailability");
                 });
 
             modelBuilder.Entity("ReserveFlow.Domain.Users.User", b =>
@@ -312,7 +398,7 @@ namespace ReserveFlow.Infrastructure.Migrations
                             b1.HasIndex("Value")
                                 .IsUnique();
 
-                            b1.ToTable("users", (string)null);
+                            b1.ToTable("users");
 
                             b1.WithOwner()
                                 .HasForeignKey("UserId");

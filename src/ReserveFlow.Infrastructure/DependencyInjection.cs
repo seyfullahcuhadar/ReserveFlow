@@ -16,6 +16,7 @@ using ReserveFlow.Application.Diagnostics;
 using ReserveFlow.Application.Catalog.ListEvents;
 using ReserveFlow.Domain.Abstractions;
 using ReserveFlow.Domain.Catalog;
+using ReserveFlow.Domain.Scheduling;
 using ReserveFlow.Domain.Users;
 using ReserveFlow.Infrastructure.Authentication;
 using ReserveFlow.Infrastructure.Options;
@@ -43,6 +44,7 @@ public static class DependencyInjection
 
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IOrganizerProfileRepository, OrganizerProfileRepository>();
+        services.AddScoped<IProviderRepository, ProviderRepository>();
         services.AddScoped<IVenueRepository, VenueRepository>();
         services.AddScoped<IEventRepository, EventRepository>();
         services.AddScoped<IEventReadRepository, EventReadRepository>();

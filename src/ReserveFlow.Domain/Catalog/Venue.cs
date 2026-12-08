@@ -10,9 +10,8 @@ public sealed class Venue : AggregateRoot
         string name,
         Address address,
         int capacity,
-        string timeZone,
-        DateTime createdAtUtc)
-        : base(id, createdAtUtc)
+        string timeZone)
+        : base(id)
     {
         Name = name;
         Address = address;
@@ -37,23 +36,13 @@ public sealed class Venue : AggregateRoot
         Address address,
         int capacity,
         string timeZone,
-        DateTime createdAtUtc)
+        DateTime occurredOnUtc)
     {
         ArgumentNullException.ThrowIfNull(address);
-
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            return Result.Failure<Venue>(CatalogError.VenueNameRequired);
-        }
 
         if (capacity <= 0)
         {
             return Result.Failure<Venue>(CatalogError.VenueCapacityMustBePositive);
-        }
-
-        if (string.IsNullOrWhiteSpace(timeZone))
-        {
-            return Result.Failure<Venue>(CatalogError.TimeZoneRequired);
         }
 
         var venue = new Venue(
@@ -61,11 +50,10 @@ public sealed class Venue : AggregateRoot
             name.Trim(),
             address,
             capacity,
-            timeZone.Trim(),
-            createdAtUtc);
+            timeZone.Trim());
 
         venue.RaiseDomainEvent(
-            new VenueCreatedDomainEvent(venue.Id, createdAtUtc));
+            new VenueCreatedDomainEvent(venue.Id, occurredOnUtc));
 
         return venue;
     }

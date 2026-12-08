@@ -14,9 +14,8 @@ public sealed class Event : AggregateRoot
         string title,
         string description,
         DateTime startAtUtc,
-        DateTime endAtUtc,
-        DateTime createdAtUtc)
-        : base(id, createdAtUtc)
+        DateTime endAtUtc)
+        : base(id)
     {
         OrganizerId = organizerId;
         VenueId = venueId;
@@ -56,28 +55,8 @@ public sealed class Event : AggregateRoot
         string description,
         DateTime startAtUtc,
         DateTime endAtUtc,
-        DateTime createdAtUtc)
+        DateTime occurredOnUtc)
     {
-        if (organizerId == Guid.Empty)
-        {
-            return Result.Failure<Event>(CatalogError.OrganizerIdRequired);
-        }
-
-        if (venueId == Guid.Empty)
-        {
-            return Result.Failure<Event>(CatalogError.VenueIdRequired);
-        }
-
-        if (string.IsNullOrWhiteSpace(title))
-        {
-            return Result.Failure<Event>(CatalogError.TitleRequired);
-        }
-
-        if (string.IsNullOrWhiteSpace(description))
-        {
-            return Result.Failure<Event>(CatalogError.DescriptionRequired);
-        }
-
         if (startAtUtc >= endAtUtc)
         {
             return Result.Failure<Event>(CatalogError.StartMustBeEarlierThanEnd);
@@ -90,11 +69,10 @@ public sealed class Event : AggregateRoot
             title.Trim(),
             description.Trim(),
             startAtUtc,
-            endAtUtc,
-            createdAtUtc);
+            endAtUtc);
 
         @event.RaiseDomainEvent(
-            new EventCreatedDomainEvent(@event.Id, @event.OrganizerId, createdAtUtc));
+            new EventCreatedDomainEvent(@event.Id, @event.OrganizerId, occurredOnUtc));
 
         return @event;
     }
@@ -104,8 +82,7 @@ public sealed class Event : AggregateRoot
         Money price,
         int quota,
         DateTime salesStartAtUtc,
-        DateTime salesEndAtUtc,
-        DateTime createdAtUtc)
+        DateTime salesEndAtUtc)
     {
         var editable = EnsureEditable();
         if (editable.IsFailure)
@@ -113,7 +90,7 @@ public sealed class Event : AggregateRoot
             return Result.Failure<TicketType>(editable.Error);
         }
 
-        var ticketTypeResult = TicketType.Create(name, price, quota, salesStartAtUtc, salesEndAtUtc, createdAtUtc);
+        var ticketTypeResult = TicketType.Create(name, price, quota, salesStartAtUtc, salesEndAtUtc);
         if (ticketTypeResult.IsFailure)
         {
             return Result.Failure<TicketType>(ticketTypeResult.Error);

@@ -23,9 +23,8 @@ public class VenueTests
         Assert.Equal("Congress Center", venue.Name);
         Assert.Equal(500, venue.Capacity);
         Assert.Equal("Europe/Istanbul", venue.TimeZone);
-        Assert.Equal(createdAt, venue.CreatedAtUtc);
         Assert.Single(venue.GetDomainEvents());
-        Assert.IsType<VenueCreatedDomainEvent>(venue.GetDomainEvents()[0]);
+        Assert.Equal(createdAt, Assert.IsType<VenueCreatedDomainEvent>(venue.GetDomainEvents()[0]).OccurredOnUtc);
     }
 
     [Fact]

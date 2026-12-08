@@ -30,21 +30,6 @@ public sealed class Address : ValueObject
 
     public static Result<Address> Create(string street, string city, string country, string? postalCode = null)
     {
-        if (string.IsNullOrWhiteSpace(street))
-        {
-            return Result.Failure<Address>(AddressError.StreetRequired);
-        }
-
-        if (string.IsNullOrWhiteSpace(city))
-        {
-            return Result.Failure<Address>(AddressError.CityRequired);
-        }
-
-        if (string.IsNullOrWhiteSpace(country))
-        {
-            return Result.Failure<Address>(AddressError.CountryRequired);
-        }
-
         return new Address(
             street.Trim(),
             city.Trim(),

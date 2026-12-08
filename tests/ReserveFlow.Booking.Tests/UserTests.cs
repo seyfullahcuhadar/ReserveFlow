@@ -1,3 +1,5 @@
+using ReserveFlow.Application.Users.RegisterUser;
+using ReserveFlow.Application.Users.LoginUser;
 using ReserveFlow.Domain.Shared;
 using ReserveFlow.Domain.Users;
 
@@ -6,7 +8,7 @@ namespace ReserveFlow.Booking.Tests;
 public class UserTests
 {
     [Fact]
-    public void Email_Create_ShouldNormalizeAndValidate()
+    public void Email_Create_ShouldNormalize()
     {
         var result = Email.Create("  Admin@Example.COM ");
 
@@ -18,14 +20,13 @@ public class UserTests
     [InlineData("")]
     [InlineData("not-an-email")]
     [InlineData("@missing-local.com")]
-    public void Email_Create_ShouldRejectInvalidValues(string value)
+    public void UserCommands_ShouldRejectInvalidEmail(string value)
     {
-        var result = Email.Create(value);
+        var register = new RegisterUserCommandValidator();
+        var login = new LoginUserCommandValidator();
 
-        Assert.True(result.IsFailure);
-        Assert.Equal(
-            string.IsNullOrWhiteSpace(value) ? EmailError.Required : EmailError.InvalidFormat,
-            result.Error);
+        Assert.False(register.Validate(new RegisterUserCommand(value, "password123")).IsValid);
+        Assert.False(login.Validate(new LoginUserCommand(value, "password123")).IsValid);
     }
 
     [Fact]
@@ -40,10 +41,9 @@ public class UserTests
         var user = result.Value;
         Assert.Equal(UserStatus.Active, user.Status);
         Assert.Equal("hashed-password", user.PasswordHash);
-        Assert.Equal(createdAt, user.CreatedAtUtc);
         Assert.Contains(RoleName.Customer, user.Roles);
         Assert.Single(user.GetDomainEvents());
-        Assert.IsType<UserRegisteredDomainEvent>(user.GetDomainEvents()[0]);
+        Assert.Equal(createdAt, Assert.IsType<UserRegisteredDomainEvent>(user.GetDomainEvents()[0]).OccurredOnUtc);
     }
 
     [Fact]
